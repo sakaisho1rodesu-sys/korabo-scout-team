@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v7.2
+// @name         スカウト絞り込み 4媒体共通版 v7.3
 // @namespace    co-llabo.scout-filter
-// @version      7.2.0
+// @version      7.3.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='7.2';
+  window.__SCOUT_FILTER__='7.3';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='7.2';   /* build.py が差し込む */
+  var VER='7.3';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -939,7 +939,7 @@
     + '<span id="sfHeadLab" title="'+ADP.label+' ／ v'+VER+'" style="margin-left:8px;font-size:10px;opacity:.9;flex:none">'+ADP.label+'</span>'
     + '<span id="sfHeadCount" title="絞り込みの結果／この画面の人数" style="margin-left:auto;flex:none;font-size:11px;font-weight:bold;background:rgba(255,255,255,.22);padding:1px 9px;border-radius:10px;white-space:nowrap">—</span>'
     + '<span id="sfOff" title="この画面だけ絞り込みを止めて、全員を表示に戻します" style="cursor:pointer;flex:none;margin-left:6px;padding:1px 9px;border-radius:9px;background:rgba(255,255,255,.28);font-size:11px">解除</span>'
-    + '<span id="sfMin" title="小さくする" style="cursor:pointer;padding:0 7px;font-size:15px">−</span>'
+    + '<span id="sfMin" title="小さくする" style="cursor:pointer;padding:3px 10px;font-size:20px;line-height:1;background:rgba(255,255,255,.25);border-radius:4px;margin-left:4px">−</span>'
     + '<span id="sfClose" title="閉じる（絞り込みはそのまま続きます）" style="cursor:pointer;padding:0 5px;font-size:15px">×</span></div>'
 
     + '<div id="sfBody" style="padding:10px">'
@@ -1555,6 +1555,12 @@
     this.textContent=on?'−':'＋';
     setWantMin(!on);
   };
+  /* v7.3: 下側にも大きめの最小化ボタン（iPadで押しやすく） */
+  (function(){
+    var mb=el('button','display:block;width:100%;margin-top:10px;padding:12px 0;font-size:15px;font-weight:bold;color:#fff;background:'+ADP.color+';border:none;border-radius:6px;cursor:pointer','− 最小化する');
+    mb.onclick=function(){ var b=q('#sfBody'); if(b.style.display!=='none') q('#sfMin').click(); panel.scrollTop=0; };
+    q('#sfBody').appendChild(mb);
+  })();
   q('#sfOff').onclick=function(){ pauseHere(true); };
   q('#sfClose').onclick=function(){
     setWantOpen(false);
