@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v7.6
+// @name         スカウト絞り込み 4媒体共通版 v7.8
 // @namespace    co-llabo.scout-filter
-// @version      7.6.0
+// @version      7.8.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='7.6';
+  window.__SCOUT_FILTER__='7.8';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='7.6';   /* build.py が差し込む */
+  var VER='7.8';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1170,9 +1170,9 @@
     var b=panel.querySelector('#sfBody'), m=panel.querySelector('#sfMin'), h=panel.querySelector('#sfHead');
     if(b) b.style.display=mini?'none':'block';
     if(h){ Array.prototype.forEach.call(h.children,function(c){ if(c.id!=='sfMin') c.style.display=mini?'none':''; }); h.style.padding=mini?'0':'8px 10px'; h.style.borderRadius=mini?'50%':'5px 5px 0 0'; }
-    panel.style.width=mini?'auto':'452px'; panel.style.borderRadius=mini?'50%':'8px'; panel.style.overflowY=mini?'hidden':'auto';
+    panel.style.width=mini?'auto':'452px'; panel.style.borderRadius=mini?'50%':'8px'; panel.style.borderWidth=mini?'1px':'2px'; panel.style.boxShadow=mini?'0 1px 4px rgba(0,0,0,.3)':'0 6px 24px rgba(0,0,0,.25)'; panel.style.overflowY=mini?'hidden':'auto';
     if(m){ m.textContent=mini?'絞':'−'; m.title=mini?'パネルを開く':'小さくする';
-      m.style.cssText=mini?'cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold'
+      m.style.cssText=mini?'cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;line-height:1'
                           :'cursor:pointer;padding:2px 8px;font-size:16px;line-height:1;background:rgba(255,255,255,.25);border-radius:4px;margin-left:4px'; }
   }
   syncVisible(false);
@@ -1322,7 +1322,8 @@
     VIEW.forEach(function(r){
       var sh=(ADP.hasSalary && c.salMax>=0 && (r.sal==null || r.sal<0))?'年収の記載なし':'';
       var fh=(c.useFor && r.hint)?r.hint:'';
-      r.flag=!!(fh||sh); r.flagTxt=fh||sh; r.flagKind=fh?'foreign':(sh?'salary':''); /* v7.4: 種類で色分け */
+      var xh=(c.sex!=='指定なし' && !r.sex)?'性別の記載なし':''; /* v7.7: 性別が空の人はチェックしない */
+      r.flag=!!(fh||xh||sh); r.flagTxt=fh||xh||sh; r.flagKind=fh?'foreign':(xh?'sex':(sh?'salary':'')); /* v7.4: 種類で色分け */
     });
 
     /* 画面側も条件外を隠す。隠す行にチェックが付いていたら外す */
@@ -1966,6 +1967,7 @@
           seen[r.id]=1;
           r.hint=judge(r);
           r.flag=(c.useFor && !!r.hint);
+          if(c.sex!=='指定なし' && !r.sex){ r.flag=true; r.hint=r.hint||'性別の記載なし'; }
           r.page=pageNo;
           delete r.text;
           list.push(r);
