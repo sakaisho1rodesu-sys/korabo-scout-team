@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v7.3
+// @name         スカウト絞り込み 4媒体共通版 v7.6
 // @namespace    co-llabo.scout-filter
-// @version      7.3.0
+// @version      7.6.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='7.3';
+  window.__SCOUT_FILTER__='7.6';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='7.3';   /* build.py が差し込む */
+  var VER='7.6';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -907,10 +907,10 @@
     LIST.forEach(function(r){
       if(!r.el) return;
       if(!r.flag){ if(r._marked){ r.el.style.boxShadow=''; r._marked=false; } return; }
-      var tag=el('span','display:inline-block;background:#e8500e;color:#fff;font-size:11px;font-weight:bold;line-height:1.6;padding:1px 9px;border-radius:3px;margin:4px 8px 4px 0;font-family:sans-serif;vertical-align:middle','要確認: '+(r.flagTxt||r.hint));
+      var tag=el('span','display:inline-block;background:'+(r.flagKind==='salary'?'#1565c0':'#d32f2f')+';color:#fff;font-size:15px;font-weight:bold;line-height:1.6;padding:3px 12px;border-radius:3px;margin:4px 8px 4px 0;font-family:sans-serif;vertical-align:middle',(r.flagKind==='salary'?'年収未記載: ':'要確認: ')+(r.flagTxt||r.hint));
       tag.className='sfFlagTag';
       try{ r.el.insertBefore(tag, r.el.firstChild); }catch(e){ return; }
-      r.el.style.boxShadow='inset 4px 0 0 #e8500e';
+      r.el.style.boxShadow='inset 6px 0 0 '+(r.flagKind==='salary'?'#1565c0':'#d32f2f');
       r._marked=true;
     });
   }
@@ -939,7 +939,7 @@
     + '<span id="sfHeadLab" title="'+ADP.label+' ／ v'+VER+'" style="margin-left:8px;font-size:10px;opacity:.9;flex:none">'+ADP.label+'</span>'
     + '<span id="sfHeadCount" title="絞り込みの結果／この画面の人数" style="margin-left:auto;flex:none;font-size:11px;font-weight:bold;background:rgba(255,255,255,.22);padding:1px 9px;border-radius:10px;white-space:nowrap">—</span>'
     + '<span id="sfOff" title="この画面だけ絞り込みを止めて、全員を表示に戻します" style="cursor:pointer;flex:none;margin-left:6px;padding:1px 9px;border-radius:9px;background:rgba(255,255,255,.28);font-size:11px">解除</span>'
-    + '<span id="sfMin" title="小さくする" style="cursor:pointer;padding:3px 10px;font-size:20px;line-height:1;background:rgba(255,255,255,.25);border-radius:4px;margin-left:4px">−</span>'
+    + '<span id="sfMin" title="小さくする" style="cursor:pointer;padding:2px 8px;font-size:16px;line-height:1;background:rgba(255,255,255,.25);border-radius:4px;margin-left:4px">−</span>'
     + '<span id="sfClose" title="閉じる（絞り込みはそのまま続きます）" style="cursor:pointer;padding:0 5px;font-size:15px">×</span></div>'
 
     + '<div id="sfBody" style="padding:10px">'
@@ -1163,7 +1163,17 @@
     panel.style.display=open?'block':'none';
     chip.style.display=open?'none':'flex';
     var b=panel.querySelector('#sfBody'), m=panel.querySelector('#sfMin');
-    if(b){ var mini=wantMin(); b.style.display=mini?'none':'block'; if(m) m.textContent=mini?'＋':'−'; }
+    if(b){ applyMini(wantMin()); }
+  }
+  /* v7.6: 最小化中は小さな丸いアイコンだけにする（ページのボタンにかぶらないように） */
+  function applyMini(mini){
+    var b=panel.querySelector('#sfBody'), m=panel.querySelector('#sfMin'), h=panel.querySelector('#sfHead');
+    if(b) b.style.display=mini?'none':'block';
+    if(h){ Array.prototype.forEach.call(h.children,function(c){ if(c.id!=='sfMin') c.style.display=mini?'none':''; }); h.style.padding=mini?'0':'8px 10px'; h.style.borderRadius=mini?'50%':'5px 5px 0 0'; }
+    panel.style.width=mini?'auto':'452px'; panel.style.borderRadius=mini?'50%':'8px'; panel.style.overflowY=mini?'hidden':'auto';
+    if(m){ m.textContent=mini?'絞':'−'; m.title=mini?'パネルを開く':'小さくする';
+      m.style.cssText=mini?'cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold'
+                          :'cursor:pointer;padding:2px 8px;font-size:16px;line-height:1;background:rgba(255,255,255,.25);border-radius:4px;margin-left:4px'; }
   }
   syncVisible(false);
 
@@ -1312,7 +1322,7 @@
     VIEW.forEach(function(r){
       var sh=(ADP.hasSalary && c.salMax>=0 && (r.sal==null || r.sal<0))?'年収の記載なし':'';
       var fh=(c.useFor && r.hint)?r.hint:'';
-      r.flag=!!(fh||sh); r.flagTxt=fh||sh;
+      r.flag=!!(fh||sh); r.flagTxt=fh||sh; r.flagKind=fh?'foreign':(sh?'salary':''); /* v7.4: 種類で色分け */
     });
 
     /* 画面側も条件外を隠す。隠す行にチェックが付いていたら外す */
@@ -1336,7 +1346,7 @@
         +'<span style="text-align:center">'+((r.age==null||r.age<0)?'-':r.age)+'</span>'
         +'<span style="text-align:center">'+(r.sex||'-')+'</span>'
         +'<span style="text-align:center;color:'+(c5.color||'#555')+'">'+(c5.text||'-')+'</span>'
-        +'<span>'+(r.flag?'<span class="sfJump" data-i="'+i+'" title="クリックでこの人の位置へスクロール" style="padding:1px 6px;border-radius:3px;background:#e8500e;color:#fff;font-size:9px;cursor:pointer">要確認: '+(r.flagTxt||r.hint)+' ▶</span>':'<span style="color:#bbb;font-size:10px">—</span>')+'</span>'
+        +'<span>'+(r.flag?'<span class="sfJump" data-i="'+i+'" title="クリックでこの人の位置へスクロール" style="padding:1px 6px;border-radius:3px;background:'+(r.flagKind==='salary'?'#1565c0':'#d32f2f')+';color:#fff;font-size:12px;cursor:pointer">要確認: '+(r.flagTxt||r.hint)+' ▶</span>':'<span style="color:#bbb;font-size:10px">—</span>')+'</span>'
         +'</div>';
     }).join('') || '<div style="padding:16px;color:#999;text-align:center;font-size:11px">条件に合う人がいません</div>';
 
@@ -1358,7 +1368,7 @@
           var a=Math.min(lastIdx,i), b=Math.max(lastIdx,i), skipFlag=0, fail=0, k, rk;
           for(k=a;k<=b;k++){
             rk=VIEW[k];
-            if(k!==i && next && rk.flag){ skipFlag++; continue; }
+            if(k!==i && next && rk.flag && rk.flagKind!=='salary'){ skipFlag++; continue; }
             if(isChecked(rk)!==next && !setCheck(rk, next)){ fail++; continue; }
             paintRow(rowEls[k], rk, next);
           }
@@ -1424,7 +1434,7 @@
     var targets=[], skip=0;
     for(var i=0;i<VIEW.length && targets.length<want;i++){
       var r=VIEW[i];
-      if(r.flag){ skip++; continue; }
+      if(r.flag&&r.flagKind!=='salary'){ skip++; continue; } /* 年収未記載はチェックしてよい */
       targets.push(r);
     }
     if(targets.length && targets.every(function(r){ return isChecked(r); })){
@@ -1448,7 +1458,7 @@
     if(!scan()){ log('この画面に候補者の一覧が見つかりませんでした','#c0392b'); return; }
     render();
     if(!VIEW.length){ log('条件に合う人がいません','#c0392b'); return; }
-    var targets=VIEW.filter(function(r){ return !r.flag; });
+    var targets=VIEW.filter(function(r){ return !(r.flag&&r.flagKind!=='salary'); });
     if(targets.length && targets.every(function(r){ return isChecked(r); })){
       var off=0;
       targets.forEach(function(r){ if(setCheck(r, false)) off++; });
@@ -1551,8 +1561,7 @@
   q('#sfMin').onclick=function(){
     var b=q('#sfBody');
     var on=(b.style.display==='none');   /* いま小さい状態なら開く */
-    b.style.display=on?'block':'none';
-    this.textContent=on?'−':'＋';
+    applyMini(!on);
     setWantMin(!on);
   };
   /* v7.3: 下側にも大きめの最小化ボタン（iPadで押しやすく） */
@@ -1658,7 +1667,7 @@
         try{ host.parentElement.insertBefore(sideWrap, host.nextSibling); }catch(e2){}
       }
     }
-    var sbTargets=VIEW.filter(function(r){ return !r.flag; });
+    var sbTargets=VIEW.filter(function(r){ return !(r.flag&&r.flagKind!=='salary'); });
     var sbAllOn=sbTargets.length>0 && sbTargets.every(function(r){ return isChecked(r); });
     sideBtn.textContent=sbAllOn ? ('チェックを外す（'+sbTargets.length+'名）') : ('絞り込み後の '+VIEW.length+'名にチェック');
   }
@@ -1670,7 +1679,7 @@
     if(!scan()){ log('この画面に候補者の一覧が見つかりませんでした','#c0392b'); return; }
     render();
     if(!VIEW.length){ log('条件に合う人がいません','#c0392b'); return; }
-    var targets=VIEW.filter(function(r){ return !r.flag; });
+    var targets=VIEW.filter(function(r){ return !(r.flag&&r.flagKind!=='salary'); });
     if(targets.length && targets.every(function(r){ return isChecked(r); })){
       var off=0;
       targets.forEach(function(r){ if(setCheck(r, false)) off++; });
@@ -1681,7 +1690,7 @@
     clearAllChecks();
     var n=0, skip=0;
     VIEW.forEach(function(r){
-      if(r.flag){ skip++; return; }
+      if(r.flag&&r.flagKind!=='salary'){ skip++; return; }
       if(setCheck(r, true)) n++;
     });
     render();
