@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v8.0
+// @name         スカウト絞り込み 4媒体共通版 v8.1
 // @namespace    co-llabo.scout-filter
-// @version      8.0.0
+// @version      8.1.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='8.0';
+  window.__SCOUT_FILTER__='8.1';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.0';   /* build.py が差し込む */
+  var VER='8.1';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -930,7 +930,7 @@
   function loadPresets(){ try{ return JSON.parse(localStorage.getItem(PRESET_KEY)||'{}'); }catch(e){ return {}; } }
   function savePresets(o){ try{ localStorage.setItem(PRESET_KEY, JSON.stringify(o)); }catch(e){} }
 
-  panel=el('div','position:fixed;top:60px;right:14px;width:580px;max-width:96vw;max-height:calc(100vh - 76px);overflow-y:auto;z-index:2147483646;background:#fff;border:2px solid '+ADP.color+';border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-family:sans-serif;font-size:12px;color:#333;line-height:1.5');
+  panel=el('div','position:fixed;top:60px;right:14px;width:580px;max-width:96vw;max-height:70vh;overflow-y:auto;resize:vertical;min-height:120px;z-index:2147483646;background:#fff;border:2px solid '+ADP.color+';border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-family:sans-serif;font-size:12px;color:#333;line-height:1.5');
   panel.id='scoutFilterPanel';
   panel.innerHTML=
       '<div id="sfHead" style="background:'+ADP.color+';color:#fff;padding:8px 10px;border-radius:5px 5px 0 0;display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;cursor:move;position:sticky;top:0;z-index:2">'
