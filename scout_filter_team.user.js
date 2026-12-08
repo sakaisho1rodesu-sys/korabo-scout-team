@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v8.2
+// @name         スカウト絞り込み 4媒体共通版 v8.3
 // @namespace    co-llabo.scout-filter
-// @version      8.2.0
+// @version      8.3.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='8.2';
+  window.__SCOUT_FILTER__='8.3';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.2';   /* build.py が差し込む */
+  var VER='8.3';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1454,6 +1454,22 @@
       +(n<want?('　／　条件に合う人が '+n+'名しかいませんでした'):''), '#0b8a5b');
   };
 
+  /* v8.3: ページ側の「一括チェック」（全選択）を押したときも、外国籍・性別なしの人のチェックは自動で外す。
+     候補者の行の中のチェック（個別に手で入れたもの）は触らない。 */
+  document.addEventListener('click', function(ev){
+    try{
+      if(!LIST.length || (panel && panel.contains(ev.target))) return;
+      var t=ev.target; if(!t || !t.closest) return;
+      var hit=t.closest('input[type=checkbox],label,button,a,[onclick]'); if(!hit) return;
+      if(LIST.some(function(r){ return r.el && r.el.contains(t); })) return;
+      setTimeout(function(){
+        if(!scan()) return; render();
+        var off=0;
+        VIEW.forEach(function(r){ if(r.flag && r.flagKind!=='salary' && isChecked(r)){ if(setCheck(r,false)) off++; } });
+        if(off){ render(); log('一括チェックのうち、外国籍の可能性・性別なしの '+off+'名はチェックを外しました（画面のチェックは '+pageChecked()+'名）','#c0392b'); }
+      }, 400);
+    }catch(e){}
+  }, true);
   q('#sfAll').onclick=function(){
     if(!LIST.length){ log('先に STEP2 の「このページで絞り込み」を押してください','#c0392b'); return; }
     if(!scan()){ log('この画面に候補者の一覧が見つかりませんでした','#c0392b'); return; }
