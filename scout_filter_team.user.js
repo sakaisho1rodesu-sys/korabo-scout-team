@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v8.1
+// @name         スカウト絞り込み 4媒体共通版 v8.2
 // @namespace    co-llabo.scout-filter
-// @version      8.1.0
+// @version      8.2.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='8.1';
+  window.__SCOUT_FILTER__='8.2';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.1';   /* build.py が差し込む */
+  var VER='8.2';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1347,7 +1347,7 @@
         +'<span style="text-align:center">'+((r.age==null||r.age<0)?'-':r.age)+'</span>'
         +'<span style="text-align:center">'+(r.sex||'-')+'</span>'
         +'<span style="text-align:center;color:'+(c5.color||'#555')+'">'+(c5.text||'-')+'</span>'
-        +'<span>'+(r.flag?'<span class="sfJump" data-i="'+i+'" title="クリックでこの人の位置へスクロール" style="display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:3px;background:'+(r.flagKind==='salary'?'#1565c0':'#d32f2f')+';color:#fff;font-size:13px;font-weight:bold;cursor:pointer">要確認: '+(r.flagTxt||r.hint)+' ▶</span>':'<span style="color:#bbb;font-size:10px">—</span>')+'</span>'
+        +'<span>'+(r.flag?'<span class="sfJump" data-i="'+i+'" title="クリックでこの人の位置へスクロール" style="display:inline-block;white-space:nowrap !important;word-break:keep-all !important;padding:2px 8px;border-radius:3px;background:'+(r.flagKind==='salary'?'#1565c0':'#d32f2f')+';color:#fff;font-size:13px;font-weight:bold;cursor:pointer">'+String(r.flagTxt||r.hint||'').replace(/の記載なし$/,'なし').replace(/^年収なし$/,'年収未記載')+' ▶</span>':'<span style="color:#bbb;font-size:10px">—</span>')+'</span>'
         +'</div>';
     }).join('') || '<div style="padding:16px;color:#999;text-align:center;font-size:11px">条件に合う人がいません</div>';
 
