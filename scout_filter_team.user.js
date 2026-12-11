@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v8.3
+// @name         スカウト絞り込み 4媒体共通版 v8.4
 // @namespace    co-llabo.scout-filter
-// @version      8.3.0
+// @version      8.4.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='8.3';
+  window.__SCOUT_FILTER__='8.4';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.3';   /* build.py が差し込む */
+  var VER='8.4';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -994,6 +994,7 @@
     + '<button id="sfTop" style="padding:5px 8px;font-size:11px;background:#0b8a5b;color:#fff;border:none;border-radius:4px;font-weight:bold;cursor:pointer">一括チェック</button>'
     + '<button id="sfAll" style="padding:5px 8px;font-size:11px;cursor:pointer;border:1px solid #0b8a5b;background:#fff;color:#0b8a5b;border-radius:4px">表示中の全員</button>'
     + '<button id="sfClr" style="padding:5px 8px;font-size:11px;cursor:pointer">チェックを外す</button>'
+    + '<button id="sfOutChk" title="絞り込みで外れた人（対象外）だけにチェックを入れます。送信後に保存リストから削除するときに使います" style="padding:5px 8px;font-size:11px;cursor:pointer;border:1px solid #888;background:#f4f4f4;color:#444;border-radius:4px">対象外を一括チェック</button>'
     + '</div></div>'
 
     /* 一覧 */
@@ -1462,14 +1463,31 @@
       var t=ev.target; if(!t || !t.closest) return;
       var hit=t.closest('input[type=checkbox],label,button,a,[onclick]'); if(!hit) return;
       if(LIST.some(function(r){ return r.el && r.el.contains(t); })) return;
+      /* v8.4: ページ側の一括チェックは外国籍も含めてそのまま全員に入れる。
+         ただし絞り込みで画面から隠している人（対象外）のチェックだけは外す。 */
       setTimeout(function(){
-        if(!scan()) return; render();
+        if(!scan()) return;
+        var inView={}; VIEW.forEach(function(r){ inView[r.id||r.no||'']=1; });
         var off=0;
-        VIEW.forEach(function(r){ if(r.flag && r.flagKind!=='salary' && isChecked(r)){ if(setCheck(r,false)) off++; } });
-        if(off){ render(); log('一括チェックのうち、外国籍の可能性・性別なしの '+off+'名はチェックを外しました（画面のチェックは '+pageChecked()+'名）','#c0392b'); }
+        LIST.forEach(function(r){ if(r.el && r.el.style.display==='none' && isChecked(r)){ if(setCheck(r,false)) off++; } });
+        render();
+        if(off) log('一括チェックは表示中の人だけに入れました（隠れている対象外の '+off+'名は外しました。画面のチェック '+pageChecked()+'名）');
       }, 400);
     }catch(e){}
   }, true);
+  /* v8.4: 対象外（絞り込みで外れた人）だけにチェック。削除用に、その人たちを表示に戻して見えるようにする */
+  q('#sfOutChk').onclick=function(){
+    if(!LIST.length){ log('先に STEP2 の「このページで絞り込み」を押してください','#c0392b'); return; }
+    if(!scan()){ log('この画面に候補者の一覧が見つかりませんでした','#c0392b'); return; }
+    render();
+    var inV=VIEW.slice(), out=LIST.filter(function(r){ return inV.indexOf(r)<0; });
+    if(!out.length){ log('対象外の人はいません'); return; }
+    clearAllChecks();
+    var n=0;
+    out.forEach(function(r){ if(r.el){ r.el.style.display=''; } if(setCheck(r,true)) n++; });
+    VIEW.forEach(function(r){ if(r.el) r.el.style.display='none'; });
+    log('対象外の '+n+'名にチェックしました（対象の '+VIEW.length+'名は一時的に隠しています。終わったら見出しの「解除」で全員を表示）','#555');
+  };
   q('#sfAll').onclick=function(){
     if(!LIST.length){ log('先に STEP2 の「このページで絞り込み」を押してください','#c0392b'); return; }
     if(!scan()){ log('この画面に候補者の一覧が見つかりませんでした','#c0392b'); return; }
