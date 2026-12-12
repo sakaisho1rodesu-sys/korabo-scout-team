@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v8.6
+// @name         スカウト絞り込み 4媒体共通版 v8.7
 // @namespace    co-llabo.scout-filter
 // @version      8.7.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   if(window.__SCOUT_FILTER__){ console.warn('[スカウト絞り込み] すでに起動しています'); return; }
-  window.__SCOUT_FILTER__='8.6';
+  window.__SCOUT_FILTER__='8.7';
   /* ===== v6.1：マイナビ専用の付属機能（メール確認画面の余剰除去） =====
      配信の確認画面（ctsn_setMailView_form）では、選んだ人以外のチェックを外して件数を合わせる。
      選んだ人の記録は、一覧側が localStorage（_mn_sel_<chkcd>）へ残したものを使う。 */
@@ -1458,26 +1458,7 @@
       +(n<want?('　／　条件に合う人が '+n+'名しかいませんでした'):''), '#0b8a5b');
   };
 
-  /* v8.3: ページ側の「一括チェック」（全選択）を押したときも、外国籍・性別なしの人のチェックは自動で外す。
-     候補者の行の中のチェック（個別に手で入れたもの）は触らない。 */
-  document.addEventListener('click', function(ev){
-    try{
-      if(!LIST.length || (panel && panel.contains(ev.target))) return;
-      var t=ev.target; if(!t || !t.closest) return;
-      var hit=t.closest('input[type=checkbox],label,button,a,[onclick]'); if(!hit) return;
-      if(LIST.some(function(r){ return r.el && r.el.contains(t); })) return;
-      /* v8.4: ページ側の一括チェックは外国籍も含めてそのまま全員に入れる。
-         ただし絞り込みで画面から隠している人（対象外）のチェックだけは外す。 */
-      setTimeout(function(){
-        if(!scan()) return;
-        var inView={}; VIEW.forEach(function(r){ inView[r.id||r.no||'']=1; });
-        var off=0;
-        LIST.forEach(function(r){ if(r.el && r.el.style.display==='none' && isChecked(r)){ if(setCheck(r,false)) off++; } });
-        render();
-        if(off) log('一括チェックは表示中の人だけに入れました（隠れている対象外の '+off+'名は外しました。画面のチェック '+pageChecked()+'名）');
-      }, 400);
-    }catch(e){}
-  }, true);
+  /* v8.7: ページ側の一括チェックへの後追い処理はやめた（マイナビは mnPatchCheckAll が表示中の人だけにチェックする） */
   /* v8.4: 対象外（絞り込みで外れた人）だけにチェック。削除用に、その人たちを表示に戻して見えるようにする */
   q('#sfOutChk').onclick=function(){
     if(!LIST.length){ log('先に STEP2 の「このページで絞り込み」を押してください','#c0392b'); return; }
