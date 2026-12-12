@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         スカウト絞り込み 4媒体共通版 v8.6
 // @namespace    co-llabo.scout-filter
-// @version      8.6.0
+// @version      8.7.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -798,7 +798,7 @@
     if(ADP.hasGaku){
       var h=foreignHint(r.gaku);
       if(h) return h;
-      if(r.lang && !/^-+$/.test(r.lang)) return 'その他言語 '+String(r.lang).slice(0,10);
+      /* 語学（韓国語など）だけでは外国籍扱いにしない。日本人の学習者も多いため */
       if(!r.gaku || /^-+$/.test(r.gaku)) return '学歴の記載なし';
     }else{
       var hg=foreignHint(r.gaku||'');
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.6';   /* build.py が差し込む */
+  var VER='8.7';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
