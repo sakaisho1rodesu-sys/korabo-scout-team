@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         スカウト絞り込み 4媒体共通版 v8.7
+// @name         スカウト絞り込み 4媒体共通版 v9.0
 // @namespace    co-llabo.scout-filter
-// @version      8.9.0
+// @version      9.0.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.9';   /* build.py が差し込む */
+  var VER='9.0';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1591,6 +1591,38 @@
   q('#sfMin').onclick=function(){
     setWantMin(false); setWantOpen(false); syncVisible(true);
   };
+  /* v10.6〜: 「✉→開く→✉の位置で縮小」。パネルは✉のすぐ上に開き、
+     開いている間は✉と同じ場所に「✉ 縮小」ボタンを出す。押すと元の✉に戻る */
+  if(true){  /* v10.7: エン転職ダイレクト・マイナビ・dodaで共通 */
+    var sfFab=el('div','position:fixed;z-index:2147483647;background:'+ADP.color+';color:#fff;padding:5px 12px;border-radius:16px;font-family:sans-serif;font-size:13px;line-height:1.3;font-weight:bold;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none;align-items:center;gap:6px');
+    sfFab.id='sfShrinkFab'; sfFab.title='パネルを小さくして✉に戻します';
+    sfFab.innerHTML='<span style="font-size:18px;line-height:1">✉</span><span>縮小</span>';
+    document.body.appendChild(sfFab);
+    var sfFabPos=null;
+    function sfPlace(){
+      var rc=chip.getBoundingClientRect();
+      if(chip.style.display!=='none' && rc.width){ sfFabPos={left:rc.left, top:rc.top, h:rc.height}; }
+      if(!sfFabPos){ sfFabPos={left:14, top:window.innerHeight-14-30, h:30}; }
+      sfFab.style.left=sfFabPos.left+'px'; sfFab.style.top=sfFabPos.top+'px';
+    }
+    function sfAnchorPanel(){
+      sfPlace();
+      var w=Math.min(580, window.innerWidth*0.96);
+      var left=Math.max(4, Math.min(window.innerWidth-w-4, sfFabPos.left));
+      panel.style.left=left+'px'; panel.style.right='auto';
+      panel.style.top='auto'; panel.style.bottom=Math.max(8, window.innerHeight-sfFabPos.top+8)+'px';
+    }
+    var sfOldChipClick=chip.onclick;
+    chip.onclick=function(ev){ sfPlace(); sfOldChipClick.call(this, ev); if(panel.style.display!=='none') sfAnchorPanel(); };
+    sfFab.onclick=function(){ q('#sfMin').click(); };
+    q('#sfMin').style.display='none';
+    setInterval(function(){
+      var open=panel.style.display!=='none';
+      if(open && sfFab.style.display==='none'){ sfAnchorPanel(); }
+      sfFab.style.display=open?'flex':'none';
+      if(!open) sfPlace();
+    }, 400);
+  }
   /* v7.3: 下側にも大きめの最小化ボタン（iPadで押しやすく） */
   (function(){
     var mb=el('button','display:block;width:100%;margin-top:10px;padding:12px 0;font-size:15px;font-weight:bold;color:#fff;background:'+ADP.color+';border:none;border-radius:6px;cursor:pointer','− 最小化する');
