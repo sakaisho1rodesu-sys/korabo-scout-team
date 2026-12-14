@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         スカウト絞り込み 4媒体共通版 v8.7
 // @namespace    co-llabo.scout-filter
-// @version      8.8.0
+// @version      8.9.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.8';   /* build.py が差し込む */
+  var VER='8.9';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1041,7 +1041,7 @@
   var chipOff=el('span','background:rgba(255,255,255,.28);padding:1px 9px;border-radius:9px;font-size:11px;cursor:pointer;white-space:nowrap;flex:none','解除');
   chipOff.id='sfChipOff';
   chipOff.title='この画面だけ絞り込みを止めて、全員を表示に戻します';
-  chip.appendChild(chipLab); chip.appendChild(chipOff);
+  chip.appendChild(el('span','font-size:18px;line-height:1;flex:none','✉')); chip.appendChild(chipLab); chip.appendChild(chipOff);
   document.body.appendChild(chip);
   /* 前に動かした位置があれば、そこに戻す */
   (function(){
@@ -1164,7 +1164,7 @@
     panel.style.display=open?'block':'none';
     chip.style.display=open?'none':'flex';
     var b=panel.querySelector('#sfBody'), m=panel.querySelector('#sfMin');
-    if(b){ applyMini(wantMin()); }
+    if(b){ applyMini(false); }  /* v10.5: 最小化アイコンは廃止。小さくすると右下の✉に戻る */
   }
   /* v7.6: 最小化中は小さな丸いアイコンだけにする（ページのボタンにかぶらないように） */
   function applyMini(mini){
@@ -1589,10 +1589,7 @@
   };
 
   q('#sfMin').onclick=function(){
-    var b=q('#sfBody');
-    var on=(b.style.display==='none');   /* いま小さい状態なら開く */
-    applyMini(!on);
-    setWantMin(!on);
+    setWantMin(false); setWantOpen(false); syncVisible(true);
   };
   /* v7.3: 下側にも大きめの最小化ボタン（iPadで押しやすく） */
   (function(){
@@ -2099,6 +2096,19 @@
         +'<div id="_mnx_body" style="flex:1;overflow:auto;padding:0 4px"></div>';
       document.body.appendChild(xp);
       xp.querySelector('#_mnx_close').onclick=function(){ xp.style.display='none'; };
+      /* v10.5: 縮小で右下の✉に。✉を押すと一覧に戻る */
+      (function(){
+        var cl=xp.querySelector('#_mnx_close');
+        var mn=document.createElement('span'); mn.textContent='− 縮小'; mn.title='小さくする（右下の✉で戻せます）';
+        mn.style.cssText='cursor:pointer;padding:4px 10px;background:rgba(255,255,255,.25);border-radius:4px;font-size:13px';
+        cl.parentNode.insertBefore(mn, cl);
+        var ic=document.createElement('div'); ic.textContent='✉ 抽出リスト'; ic.title='全ページ抽出の一覧を開く';
+        ic.style.cssText='position:fixed;right:16px;bottom:70px;z-index:2147483000;background:#f57c00;color:#fff;padding:10px 16px;border-radius:22px;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none;font-family:sans-serif';
+        document.body.appendChild(ic);
+        mn.onclick=function(){ xp.style.display='none'; ic.style.display='block'; };
+        ic.onclick=function(){ ic.style.display='none'; xp.style.display='flex'; };
+        cl.addEventListener('click',function(){ ic.style.display='none'; });
+      })();
       xp.querySelector('#_mnx_all').onclick=function(){ qsa('._mnx_row', xp).forEach(function(c){ c.checked=true; }); xCount(); saveXSel(xChecked()); };
       xp.querySelector('#_mnx_none').onclick=function(){ qsa('._mnx_row', xp).forEach(function(c){ c.checked=false; }); xCount(); saveXSel(xChecked()); };
       var last=-1;
