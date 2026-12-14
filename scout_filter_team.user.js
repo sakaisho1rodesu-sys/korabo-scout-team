@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         スカウト絞り込み 4媒体共通版 v8.7
 // @namespace    co-llabo.scout-filter
-// @version      8.7.0
+// @version      8.8.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='8.7';   /* build.py が差し込む */
+  var VER='8.8';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1174,9 +1174,9 @@
     Array.prototype.forEach.call(panel.children,function(c){ if(c!==h && c!==b){ if(mini){ if(c.dataset.miniHid!=='1'){ c.dataset.miniDisp=c.style.display||''; c.dataset.miniHid='1'; } c.style.display='none'; } else if(c.dataset.miniHid==='1'){ c.style.display=c.dataset.miniDisp||''; c.dataset.miniHid=''; } } });
     if(mini){ panel.style.maxHeight='none'; panel.style.top=panel.style.top||'60px'; } else { panel.style.maxHeight='70vh'; }
     if(h){ h.style.position=mini?'static':'sticky';  Array.prototype.forEach.call(h.children,function(c){ if(c.id!=='sfMin') c.style.display=mini?'none':''; }); h.style.padding=mini?'0':'8px 10px'; h.style.borderRadius=mini?'50%':'5px 5px 0 0'; }
-    panel.style.width=mini?'26px':'580px'; panel.style.boxSizing='content-box'; panel.style.minHeight=mini?'0':'120px'; panel.style.height=mini?'26px':''; panel.style.resize=mini?'none':'vertical'; panel.style.padding=mini?'0':''; panel.style.borderRadius=mini?'50%':'8px'; panel.style.borderWidth=mini?'1px':'2px'; panel.style.boxShadow=mini?'0 1px 4px rgba(0,0,0,.3)':'0 6px 24px rgba(0,0,0,.25)'; panel.style.overflowY=mini?'hidden':'auto';
+    panel.style.width=mini?"50px":'580px'; panel.style.boxSizing='content-box'; panel.style.minHeight=mini?'0':'120px'; panel.style.height=mini?"50px":''; panel.style.resize=mini?'none':'vertical'; panel.style.padding=mini?'0':''; panel.style.borderRadius=mini?'50%':'8px'; panel.style.borderWidth=mini?'1px':'2px'; panel.style.boxShadow=mini?'0 1px 4px rgba(0,0,0,.3)':'0 6px 24px rgba(0,0,0,.25)'; panel.style.overflowY=mini?'hidden':'auto';
     if(m){ m.textContent=mini?'絞':'−'; m.title=mini?'パネルを開く':'小さくする';
-      m.style.cssText=mini?'cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;line-height:1'
+      m.style.cssText=mini?'cursor:pointer;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;line-height:1'
                           :'cursor:pointer;padding:2px 8px;font-size:16px;line-height:1;background:rgba(255,255,255,.25);border-radius:4px;margin-left:4px'; }
   }
   syncVisible(false);
