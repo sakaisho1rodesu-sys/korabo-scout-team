@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         スカウト絞り込み 4媒体共通版 v9.3
 // @namespace    co-llabo.scout-filter
-// @version      10.0.0
+// @version      10.1.0
 // @updateURL    https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @downloadURL  https://raw.githubusercontent.com/sakaisho1rodesu-sys/korabo-scout-team/main/scout_filter_team.user.js
 // @description  エン転職・エン転職ダイレクト・マイナビ転職・dodaダイレクトを1本のスクリプトでまかなう絞り込みツール。STEP1 条件を入れる → STEP2 絞り込む → STEP3 上から◯件にチェック、の3手だけで使えます。外国籍の要確認判定つき。候補者を選ぶところまでで、送信・登録・一覧からの削除は行いません。開いているサイトを見て、その媒体用の読み取りに自動で切り替わります。
@@ -814,7 +814,7 @@
   }
 
   /* ---------- 状態 ---------- */
-  var VER='10.0';   /* build.py が差し込む */
+  var VER='10.1';   /* build.py が差し込む */
   var LAST_KEY='scoutFilterCond_'+ADP.site;
   /* v6.9: エン転職では、前回の条件を会社ごとに分けて覚える（別の会社へログインし直したとき、前の会社の性別・年齢・プリセットを引きずらない）。
      社名は画面の「〇〇 管理者：」から読む。読めないとき・他の媒体では従来どおり媒体ごとに1つ。 */
@@ -1630,7 +1630,8 @@
   (function(){
     var mb=el('button','display:block;width:100%;margin-top:10px;padding:12px 0;font-size:15px;font-weight:bold;color:#fff;background:'+ADP.color+';border:none;border-radius:6px;cursor:pointer','− 最小化する');
     mb.onclick=function(){ var b=q('#sfBody'); if(b.style.display!=='none') q('#sfMin').click(); panel.scrollTop=0; };
-    if(ADP.site==='doda'){ mb.style.position='sticky'; mb.style.bottom='0'; mb.style.zIndex='5'; mb.style.boxShadow='0 -4px 8px rgba(0,0,0,.15)'; q('#sfBody').appendChild(mb); } /* v10.0.0: スクロールしなくても下に見えるよう固定 */ /* v10.0.0: dodaだけ下の最小化ボタンを出す */
+    /* v10.1.0: 全媒体で下の最小化バーを出す */
+    if(true){ mb.style.position='sticky'; mb.style.bottom='0'; mb.style.zIndex='5'; mb.style.boxShadow='0 -4px 8px rgba(0,0,0,.15)'; q('#sfBody').appendChild(mb); } /* v10.0.0: スクロールしなくても下に見えるよう固定 */ /* v10.0.0: dodaだけ下の最小化ボタンを出す */
   })();
   q('#sfOff').onclick=function(){ pauseHere(true); };
   q('#sfClose').onclick=function(){
